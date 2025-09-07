@@ -2,11 +2,12 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import sqlite3
 from datetime import datetime
+#importamos la libraria tkinter asi como las funciones correspondientes de la libreria#
 
 class RestauranteApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Sistema de Gestión - Restaurante El Buen Comer")
+        self.root.title("Sistema de Gestión - Restaurante El Buen Comer") #definimos las caracteristica de la ventana,tamaño, titulo y color#
         self.root.geometry("1000x700")
         self.root.configure(bg='#f0f0f0')
         
@@ -29,7 +30,7 @@ class RestauranteApp:
         # Cargar datos iniciales
         self.actualizar_historial()
         self.actualizar_estadisticas()
-        
+        #iniciamos la base de datos#
     def inicializar_base_datos(self):
         """Inicializa la base de datos y crea las tablas si no existen"""
         self.conn = sqlite3.connect('restaurante.db')
@@ -78,7 +79,7 @@ class RestauranteApp:
             )
         
         self.conn.commit()
-        
+        #Caracteristicas de las pestañas#
     def crear_interfaz(self):
         # Crear notebook (pestañas) para diferentes secciones
         notebook = ttk.Notebook(self.root)
@@ -106,6 +107,7 @@ class RestauranteApp:
         
     def crear_pestana_pedidos(self, parent):
         # Título
+        # Pestaña de crear pedido
         titulo = ttk.Label(parent, text="NUEVO PEDIDO - RESTAURANTE EL BUEN COMER", 
                           font=("Arial", 14, "bold"), foreground="#8B4513")
         titulo.pack(pady=10)
@@ -116,7 +118,7 @@ class RestauranteApp:
         
         lbl_nombre = ttk.Label(frame_nombre, text="Nombre del comensal:", font=("Arial", 10))
         lbl_nombre.pack(side=tk.LEFT, padx=(0, 10))
-        
+        # Imput Nombre del comensal
         self.entry_nombre = ttk.Entry(frame_nombre, width=40, font=("Arial", 10))
         self.entry_nombre.pack(side=tk.LEFT, fill=tk.X, expand=True)
         
@@ -137,7 +139,7 @@ class RestauranteApp:
         canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
         
-        # Crear botones para cada menú
+        # Crear botones para cada uno de los 6 menú
         for i in range(1, 7):
             menu_frame = ttk.Frame(scrollable_frame, relief="solid", padding=10)
             menu_frame.pack(fill=tk.X, pady=5, padx=5)
@@ -156,7 +158,7 @@ class RestauranteApp:
                                   font=("Arial", 10, "bold"), foreground="#228B22")
             lbl_precio.pack(anchor=tk.W)
             
-            # Botón para seleccionar este menú
+            # Botón para seleccionar este menú con el metodo de seleccionar menu
             btn_seleccionar = ttk.Button(menu_frame, text="Seleccionar este menú",
                                         command=lambda m=i: self.seleccionar_menu(m))
             btn_seleccionar.pack(pady=5)
@@ -175,7 +177,7 @@ class RestauranteApp:
         # Frame para mostrar el reporte
         self.frame_reporte = ttk.LabelFrame(parent, text="Reporte de Consumo", padding=10)
         self.frame_reporte.pack(fill=tk.BOTH, expand=True, pady=10)
-        
+        # creacion de una label para mostrar el historial
     def crear_pestana_historial(self, parent):
         # Título
         titulo = ttk.Label(parent, text="HISTORIAL DE PEDIDOS", 
@@ -220,7 +222,7 @@ class RestauranteApp:
         
         self.tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
-        
+        #creamos una pestaña para mostrar estadisticas
     def crear_pestana_estadisticas(self, parent):
         # Título
         titulo = ttk.Label(parent, text="ESTADÍSTICAS DEL RESTAURANTE", 
@@ -267,15 +269,16 @@ class RestauranteApp:
             widget.destroy()
             
         # Validaciones
+        # Gestor de errores para evitar imputs vacios
         nombre = self.entry_nombre.get().strip()
         if not nombre:
             messagebox.showerror("Error", "Por favor, ingrese su nombre.")
             return
-            
+        # Gestor de errores para evitar lista d menu vacia    
         if self.menu_seleccionado is None:
             messagebox.showerror("Error", "Por favor, seleccione un menú.")
             return
-            
+        # Calcular iva, total, precio original   
         # Obtener datos del menú seleccionado
         menu = self.menus[self.menu_seleccionado]
         precio_original = menu["precio"]
@@ -295,7 +298,7 @@ class RestauranteApp:
             ("Servicio (10%):", f"Bs. {servicio:,.2f}"),
             ("TOTAL A PAGAR:", f"Bs. {total:,.2f}")
         ]
-        
+        # Crear reporte recorreindo el pedido
         for i, (etiqueta, valor) in enumerate(datos):
             lbl_etiqueta = ttk.Label(self.frame_reporte, text=etiqueta, font=("Arial", 10, "bold"))
             lbl_etiqueta.grid(row=i, column=0, sticky=tk.W, pady=2, padx=(0, 10))
@@ -328,7 +331,7 @@ class RestauranteApp:
             self.conn.commit()
         except Exception as e:
             messagebox.showerror("Error", f"Error al guardar en la base de datos: {str(e)}")
-    
+            # Gestor de errores tipo string almacenado en la variable e
     def actualizar_historial(self):
         """Actualiza el treeview con los pedidos de la base de datos"""
         # Limpiar treeview
@@ -370,7 +373,7 @@ class RestauranteApp:
             ingresos_totales = self.cursor.fetchone()[0] or 0
             self.lbl_ingresos_totales.config(text=f"Ingresos totales: Bs. {ingresos_totales:,.2f}")
             
-            # Menú más popular
+            # Menú más popular tomado de la base de datos
             self.cursor.execute("""
                 SELECT menu_seleccionado, COUNT(*) as cantidad 
                 FROM pedidos 
@@ -398,7 +401,7 @@ class RestauranteApp:
             self.lbl_ingresos_servicio.config(text=f"Total servicio recaudado: Bs. {total_servicio:,.2f}")
             
         except Exception as e:
-            messagebox.showerror("Error", f"Error al cargar estadísticas: {str(e)}")
+            messagebox.showerror("Error", f"Error al cargar estadísticas: {str(e)}") # Controlador de error
     
     def exportar_csv(self):
         """Exporta el historial a un archivo CSV"""
